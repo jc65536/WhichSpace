@@ -881,18 +881,17 @@ enum SpaceSwitcher {
     }
 
     /// Switches via the "Switch to Desktop N" shortcut when the target has
-    /// one, stepping with the arrow shortcuts otherwise (fullscreen Spaces
-    /// and Desktops beyond 16 have no numbered shortcut).
+    /// one, a single slide however far the jump, stepping with the arrow
+    /// shortcuts otherwise (fullscreen Spaces and Desktops beyond 16 have no
+    /// numbered shortcut). Only the focused display is switched here, so the
+    /// shortcut never has to move focus to another display.
     @MainActor private static func classicSwitch(
         toSpaceID targetSpaceID: Int,
         goRight: Bool,
         steps: Int,
         connection: Int32
     ) -> Bool {
-        // On macOS 27 the numbered shortcut's posted key events do not switch
-        // the active display, so every target is reached by stepping instead.
-        if !requiresIOHIDPayload,
-           let number = desktopNumber(forSpaceID: targetSpaceID, connection: connection),
+        if let number = desktopNumber(forSpaceID: targetSpaceID, connection: connection),
            number <= HotKey.maxDesktops
         {
             return postHotKey(HotKey.firstDesktop + CGSSymbolicHotKey(number - 1))
